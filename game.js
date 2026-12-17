@@ -1,4 +1,4 @@
-// The Kitewright's Roost v0.2.0 — 3D dawn-rooftop kite puzzle.
+// The Kitewright's Roost v0.3.0 — 3D dawn-rooftop kite puzzle.
 // Three.js 0.160.0 pinned CDN, no build step. Sim in physics.js.
 import * as THREE from 'three';
 import { VERSION, LEVELS, W, H, createState, applyAction, scoreFor, rankFor, budgetOf, twineBanked } from './physics.js';
@@ -97,6 +97,7 @@ function box(w, h, d, mat, x = 0, y = 0, z = 0) {
 const world = new THREE.Group(); scene.add(world);
 const wallMats = [MAT.cream, MAT.plaster2, MAT.plaster3];
 const roofMats = [MAT.terra, MAT.terra2, MAT.slate, MAT.terra, MAT.slate2];
+const roofMeshes = []; // {mesh, seed} — re-paletted per district
 for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
   const g = new THREE.Group();
   const top = 1.55 + hash(x, y) * 0.35;
@@ -105,6 +106,7 @@ for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
   const roof = new THREE.Mesh(new THREE.ConeGeometry(1.18, 0.78, 4), roofMats[Math.floor(hash(x + 9, y) * roofMats.length)]);
   roof.rotation.y = Math.PI / 4; roof.position.y = top + 0.39;
   roof.castShadow = true; roof.receiveShadow = true;
+  roofMeshes.push({ mesh: roof, seed: hash(x + 9, y) });
   g.add(roof);
   // Lit dawn windows on the south face.
   for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) {
@@ -217,6 +219,70 @@ stringLine(new THREE.Vector3(cellX(0), 3.4, cellZ(0)), new THREE.Vector3(cellX(4
 stringLine(new THREE.Vector3(cellX(5), 3.5, cellZ(6)), new THREE.Vector3(cellX(8), 3.7, cellZ(6)), 5, laundryMats, 0.34);
 stringLine(new THREE.Vector3(cellX(0), 4.8, cellZ(0)), new THREE.Vector3(cellX(8), 5.1, cellZ(0)), 11, laundryMats, 0.3);
 
+
+// ---------- districts: palette + prop shifts (M3) ----------
+// Terracotta Row (warm dawn), Slatewater Docks (slate roofs, harbour
+// masts + crates, cooler fog), Clocktower Heights (deep slate + spires,
+// higher gold light). Same roofs, re-paletted; props toggle per district.
+const DISTRICTS = {
+  'Terracotta Row': {
+    roofs: [MAT.terra, MAT.terra2, MAT.slate, MAT.terra, MAT.slate2],
+    fog: 0xf6cf9f, hemiSky: 0xffe3c0, ground: 0xc79a68, sun: 2.4,
+  },
+  'Slatewater Docks': {
+    roofs: [MAT.slate, MAT.slate2, MAT.slate, MAT.terra2, MAT.slate2],
+    fog: 0xd9d9c8, hemiSky: 0xdfe8dd, ground: 0x9a8a6a, sun: 2.1,
+  },
+  'Clocktower Heights': {
+    roofs: [MAT.slate, MAT.terra2, MAT.slate2, MAT.slate, MAT.terra],
+    fog: 0xf2c491, hemiSky: 0xffd9ae, ground: 0xb98a5e, sun: 2.65,
+  },
+};
+const dockProps = new THREE.Group(); world.add(dockProps);
+for (const [mx, mz] of [[-10.2, -5.5], [10.6, -6.5], [-11, 3.5], [11, 2.5]]) {
+  const mast = new THREE.Group();
+  mast.add(box(0.16, 8.6, 0.16, MAT.wood, 0, 2.7, 0));
+  mast.add(box(2.6, 0.12, 0.12, MAT.wood, 0, 4.6, 0));
+  const sail = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.6),
+    new THREE.MeshStandardMaterial({ color: 0xfdf3d8, side: THREE.DoubleSide, roughness: 0.9 }));
+  sail.position.set(0.45, 3.1, 0); sail.rotation.y = 0.5; sail.castShadow = true; mast.add(sail);
+  const flag = box(0.7, 0.3, 0.03, MAT.coral, 0.4, 6.9, 0); mast.add(flag);
+  mast.position.set(mx, 0.4, mz); dockProps.add(mast);
+  dockProps.add(box(3.6, 3.2, 3.6, MAT.plaster3, mx, -1.2, mz));
+}
+for (let i = 0; i < 8; i++) { // crates + barrels along the dock edge
+  const cx = -9 + i * 2.6, cz = 8.6 + (i % 2) * 0.9;
+  if (i % 2) {
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.85, 10), MAT.wood);
+    barrel.position.set(cx, -0.4, cz); barrel.castShadow = true; dockProps.add(barrel);
+  } else dockProps.add(box(0.95, 0.95, 0.95, MAT.wood, cx, -0.35, cz));
+}
+const heightProps = new THREE.Group(); world.add(heightProps);
+for (const [sx, sz, sh] of [[-13, -13, 9], [9, -15, 11], [15.5, -9, 8], [-8, -16.5, 12]]) {
+  const sp = new THREE.Group();
+  sp.add(box(2.2, sh, 2.2, MAT.plaster2, 0, sh / 2 - 2.2, 0));
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(1.9, 3.4, 4), MAT.slate);
+  cone.rotation.y = Math.PI / 4; cone.position.y = sh - 0.5; cone.castShadow = true; sp.add(cone);
+  const bell = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.6, 10), MAT.gold);
+  bell.position.set(0, sh - 2.6, 1.15); sp.add(bell);
+  const face = new THREE.Mesh(new THREE.CircleGeometry(0.62, 20), MAT.kiteCream);
+  face.position.set(0, sh - 3.9, 1.12); sp.add(face);
+  sp.position.set(sx, 0, sz); heightProps.add(sp);
+}
+let currentDistrict = '';
+function applyDistrict(name) {
+  if (name === currentDistrict || !DISTRICTS[name]) return;
+  currentDistrict = name;
+  const d = DISTRICTS[name];
+  for (const r of roofMeshes) r.mesh.material = d.roofs[Math.floor(r.seed * d.roofs.length)];
+  scene.fog.color.setHex(d.fog);
+  hemi.color.setHex(d.hemiSky);
+  ground.material.color.setHex(d.ground);
+  sun.intensity = d.sun;
+  dockProps.visible = name === 'Slatewater Docks';
+  heightProps.visible = name === 'Clocktower Heights';
+}
+
 // ---------- kite hero ----------
 function buildKite() {
   const g = new THREE.Group();
@@ -303,18 +369,21 @@ function buildStage(level) {
   const dirAngle = { N: Math.PI, E: Math.PI / 2, S: 0, W: -Math.PI / 2 };
   for (const w of level.wind) {
     const g = new THREE.Group();
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.07, 20),
-      new THREE.MeshStandardMaterial({ color: 0x7d9bb3, roughness: 0.6 }));
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.08, 22),
+      new THREE.MeshStandardMaterial({ color: 0x5d84a6, roughness: 0.55 }));
     disc.receiveShadow = true; g.add(disc);
-    const shaft = box(0.16, 0.06, 0.55, MAT.kiteCream, 0, 0.07, 0.08); g.add(shaft);
-    const head = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.42, 4), MAT.kiteCream);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.045, 8, 26), MAT.brass);
+    rim.rotation.x = Math.PI / 2; rim.position.y = 0.04; g.add(rim);
+    const shaft = box(0.24, 0.09, 0.62, MAT.kiteCream, 0, 0.09, 0.02); g.add(shaft);
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.55, 4),
+      new THREE.MeshStandardMaterial({ color: 0xe85d4a, roughness: 0.55, flatShading: true }));
     head.rotation.x = Math.PI / 2; head.rotation.y = Math.PI / 4;
-    head.position.set(0, 0.07, 0.52); head.castShadow = true; g.add(head);
+    head.position.set(0, 0.09, 0.52); head.castShadow = true; g.add(head);
     // Streamer ribbons showing the push direction.
     for (let i = 0; i < 3; i++) {
-      const rib = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.55),
+      const rib = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.8),
         new THREE.MeshStandardMaterial({ color: [0xe85d4a, 0xe9a820, 0xfdf3d8][i], side: THREE.DoubleSide }));
-      rib.position.set(-0.18 + i * 0.18, 0.32, 0.3);
+      rib.position.set(-0.24 + i * 0.24, 0.45, 0.35);
       g.add(rib); streamerMeshes.push({ mesh: rib, phase: i * 1.1 + w.x });
     }
     g.rotation.y = dirAngle[w.dir];
@@ -335,8 +404,8 @@ function buildStage(level) {
     }
     // Layer pips under the ribbon so its height reads at a glance.
     for (let i = 0; i <= r.layer; i++) {
-      const pip = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), MAT.brass);
-      pip.position.set(-0.14 + i * 0.14, -0.78, 0); g.add(pip);
+      const pip = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), MAT.gold);
+      pip.position.set(-0.19 + i * 0.19, -0.85, 0); g.add(pip);
     }
     g.position.set(cellX(r.x), layerY(r.layer), cellZ(r.y));
     stageGroup.add(g); ribbonMeshes.push(g);
@@ -418,7 +487,14 @@ function showScreen(name) {
 
 function refreshCards() {
   const wrap = $('#level-cards'); wrap.innerHTML = '';
+  let lastDistrict = '';
   LEVELS.forEach((lv, i) => {
+    if (lv.district !== lastDistrict) {
+      lastDistrict = lv.district;
+      const h = document.createElement('p');
+      h.className = 'district-label'; h.textContent = lv.district;
+      wrap.appendChild(h);
+    }
     const b = document.createElement('button');
     b.className = 'level-card'; b.type = 'button';
     b.disabled = i + 1 > save.unlocked;
@@ -430,7 +506,8 @@ function refreshCards() {
   const done = Object.keys(save.rank).length;
   $('#menu-tally').textContent = done
     ? `${done} of ${LEVELS.length} roosts landed · twine banked: ${save.twine}`
-    : 'Six roosts over Terracotta Row await their kitewright.';
+    : 'Twelve roosts over three districts await their kitewright.';
+  applyDistrict(LEVELS[Math.min(save.unlocked, LEVELS.length) - 1].district);
 }
 
 function refreshHUD() {
@@ -458,6 +535,7 @@ function kiteTarget() {
 
 function startLevel(i) {
   levelIndex = i; level = LEVELS[i];
+  applyDistrict(level.district);
   state = createState(level, { twine: save.twine });
   buildStage(level);
   kite.position.copy(kiteTarget());
@@ -511,6 +589,7 @@ function act(action) {
       $('#complete-detail').textContent =
         `${state.moves} moves (par ${level.par}) · ${score} pts · best ${save.best[levelIndex]} · +${banked} twine banked`;
       $('#btn-next').textContent = levelIndex + 1 < LEVELS.length ? 'Next roost' : 'Back to the menu';
+      $('#btn-complete-menu').style.display = levelIndex + 1 < LEVELS.length ? '' : 'none';
       showScreen('complete'); refreshCards();
     }, 950);
   } else if (state.status === 'lost') {

@@ -1,4 +1,4 @@
-// The Kitewright's Roost v0.2.0 — pure deterministic sim.
+// The Kitewright's Roost v0.3.0 — pure deterministic sim.
 // No DOM, no Three.js, no Math.random. Step the coral kite one cell
 // N/E/S/W per tap over a 9x7 dawn-rooftop grid at height layer 0/1/2;
 // climb/dive one layer costs a move. Chimneys block layer 0 (tall ones
@@ -11,7 +11,7 @@
 // free), twine economy (spare moves bank as twine; 2 anchors against
 // the next wind/gust push, 3 buys an extra move), gust schedule
 // (every N paid moves a telegraphed gust pushes the kite one cell).
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 export const W = 9, H = 7, MAX_LAYER = 2;
 export const DIRS = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
 export const ACTIONS = ['N', 'E', 'S', 'W', 'up', 'down', 'anchor', 'extra'];
@@ -106,6 +106,103 @@ export const LEVELS = [
     wind: [{ x: 1, y: 4, dir: 'N' }, { x: 4, y: 4, dir: 'E' }, { x: 6, y: 1, dir: 'E' }],
     thermals: [], gust: null,
     systems: { thermal: false, twine: false, gust: false }, par: 20,
+  },
+  {
+    name: 'Saltwind Lane', district: 'Slatewater Docks',
+    hint: 'Slatewater Docks: the streamers run with the harbour wind — ride three of them and land one layer up.',
+    start: { x: 0, y: 6, layer: 0 }, perch: { x: 8, y: 0, layer: 1 },
+    ribbons: [{ x: 2, y: 4, layer: 0 }, { x: 4, y: 2, layer: 1 }, { x: 6, y: 4, layer: 0 }, { x: 7, y: 1, layer: 1 }],
+    chimneys: [
+      { x: 3, y: 5, tall: false }, { x: 5, y: 3, tall: true }, { x: 6, y: 6, tall: false },
+      { x: 2, y: 1, tall: false }, { x: 7, y: 4, tall: true },
+    ],
+    smoke: [{ x: 4, y: 4, layer: 0 }, { x: 6, y: 2, layer: 1 }],
+    wind: [{ x: 1, y: 5, dir: 'N' }, { x: 3, y: 3, dir: 'E' }, { x: 5, y: 1, dir: 'E' }, { x: 7, y: 2, dir: 'N' }],
+    thermals: [], gust: null,
+    systems: { thermal: false, twine: false, gust: false }, par: 18,
+  },
+  {
+    name: 'The Mast Forest', district: 'Slatewater Docks',
+    hint: 'Masts and tall chimneys crowd the lane — the middle streamer is a shortcut only at the right layer.',
+    start: { x: 0, y: 3, layer: 0 }, perch: { x: 8, y: 4, layer: 0 },
+    ribbons: [{ x: 2, y: 1, layer: 1 }, { x: 4, y: 5, layer: 0 }, { x: 6, y: 2, layer: 1 }, { x: 7, y: 5, layer: 0 }],
+    chimneys: [
+      { x: 3, y: 3, tall: true }, { x: 5, y: 3, tall: true }, { x: 4, y: 1, tall: false },
+      { x: 6, y: 5, tall: false }, { x: 2, y: 5, tall: true }, { x: 7, y: 2, tall: false },
+    ],
+    smoke: [{ x: 4, y: 3, layer: 1 }, { x: 5, y: 5, layer: 0 }, { x: 3, y: 0, layer: 0 }],
+    wind: [{ x: 1, y: 3, dir: 'E' }, { x: 4, y: 4, dir: 'E' }, { x: 6, y: 3, dir: 'N' }],
+    thermals: [], gust: null,
+    systems: { thermal: false, twine: false, gust: false }, par: 22,
+  },
+  {
+    name: "The Harbourmaster's Perch", district: 'Slatewater Docks',
+    hint: 'Five ribbons over the docks, the perch a layer up — gather the low ones before you climb for good.',
+    start: { x: 0, y: 6, layer: 0 }, perch: { x: 8, y: 6, layer: 1 },
+    ribbons: [
+      { x: 1, y: 3, layer: 0 }, { x: 3, y: 4, layer: 2 }, { x: 5, y: 1, layer: 1 },
+      { x: 6, y: 4, layer: 0 }, { x: 7, y: 2, layer: 1 },
+    ],
+    chimneys: [
+      { x: 2, y: 4, tall: true }, { x: 4, y: 3, tall: true }, { x: 6, y: 2, tall: false },
+      { x: 3, y: 6, tall: false }, { x: 7, y: 5, tall: true }, { x: 5, y: 5, tall: false },
+    ],
+    smoke: [{ x: 4, y: 5, layer: 0 }, { x: 6, y: 3, layer: 1 }, { x: 2, y: 1, layer: 0 }],
+    wind: [{ x: 1, y: 5, dir: 'N' }, { x: 4, y: 2, dir: 'E' }, { x: 6, y: 1, dir: 'S' }],
+    thermals: [], gust: null,
+    systems: { thermal: false, twine: false, gust: false }, par: 24,
+  },
+  {
+    name: 'Bells Over Slate', district: 'Clocktower Heights',
+    hint: 'Clocktower Heights: ring the round from bell to bell — high ribbons first, the low one on the way down.',
+    start: { x: 0, y: 0, layer: 0 }, perch: { x: 8, y: 6, layer: 1 },
+    ribbons: [{ x: 2, y: 2, layer: 1 }, { x: 4, y: 0, layer: 2 }, { x: 5, y: 4, layer: 0 }, { x: 7, y: 3, layer: 1 }],
+    chimneys: [
+      { x: 3, y: 1, tall: true }, { x: 5, y: 2, tall: true }, { x: 2, y: 5, tall: false },
+      { x: 6, y: 5, tall: true }, { x: 4, y: 4, tall: false }, { x: 7, y: 0, tall: false },
+    ],
+    smoke: [{ x: 4, y: 2, layer: 0 }, { x: 6, y: 3, layer: 1 }, { x: 3, y: 4, layer: 0 }],
+    wind: [{ x: 1, y: 1, dir: 'S' }, { x: 4, y: 3, dir: 'E' }, { x: 6, y: 4, dir: 'S' }],
+    thermals: [], gust: null,
+    systems: { thermal: false, twine: false, gust: false }, par: 23,
+  },
+  {
+    name: 'The Weathervane Court', district: 'Clocktower Heights',
+    hint: 'A court of weathervanes: sweep both wings low, then take the centre ribbon at layer 2 and land high.',
+    start: { x: 4, y: 6, layer: 0 }, perch: { x: 4, y: 0, layer: 2 },
+    ribbons: [
+      { x: 1, y: 4, layer: 0 }, { x: 7, y: 4, layer: 0 }, { x: 2, y: 2, layer: 1 },
+      { x: 6, y: 2, layer: 1 }, { x: 4, y: 3, layer: 2 },
+    ],
+    chimneys: [
+      { x: 4, y: 4, tall: true }, { x: 4, y: 2, tall: true }, { x: 2, y: 3, tall: false },
+      { x: 6, y: 3, tall: false }, { x: 1, y: 1, tall: true }, { x: 7, y: 1, tall: true },
+    ],
+    smoke: [{ x: 3, y: 5, layer: 0 }, { x: 5, y: 5, layer: 0 }, { x: 4, y: 1, layer: 1 }],
+    wind: [{ x: 1, y: 3, dir: 'N' }, { x: 7, y: 3, dir: 'N' }, { x: 4, y: 5, dir: 'N' }],
+    thermals: [], gust: null,
+    systems: { thermal: false, twine: false, gust: false }, par: 26,
+  },
+  {
+    name: "The Kitewright's Own Roost", district: 'Clocktower Heights',
+    hint: 'The kitewright\'s own roost: every streamer, every layer, five ribbons — land on the high perch at dawn.',
+    start: { x: 0, y: 6, layer: 0 }, perch: { x: 8, y: 0, layer: 2 },
+    ribbons: [
+      { x: 2, y: 3, layer: 0 }, { x: 3, y: 1, layer: 2 }, { x: 5, y: 5, layer: 1 },
+      { x: 6, y: 2, layer: 2 }, { x: 7, y: 5, layer: 0 },
+    ],
+    chimneys: [
+      { x: 3, y: 3, tall: true }, { x: 5, y: 2, tall: true }, { x: 4, y: 5, tall: false },
+      { x: 6, y: 4, tall: true }, { x: 2, y: 5, tall: false }, { x: 7, y: 1, tall: false },
+      { x: 1, y: 1, tall: false },
+    ],
+    smoke: [
+      { x: 4, y: 3, layer: 1 }, { x: 6, y: 6, layer: 0 },
+      { x: 5, y: 0, layer: 0 }, { x: 2, y: 2, layer: 1 },
+    ],
+    wind: [{ x: 1, y: 4, dir: 'N' }, { x: 4, y: 4, dir: 'E' }, { x: 6, y: 3, dir: 'N' }, { x: 7, y: 3, dir: 'E' }],
+    thermals: [], gust: null,
+    systems: { thermal: false, twine: false, gust: false }, par: 27,
   },
 ];
 for (const lv of LEVELS) lv.budget = lv.par + 3;
