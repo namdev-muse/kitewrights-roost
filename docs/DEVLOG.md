@@ -1,5 +1,21 @@
 # Devlog — The Kitewright's Roost
 
+## v0.2.0 — M2 six roosts (2026-12-18)
+
+Terracotta Row doubles. Roost 4 *Smoke Lane, Streamer Lane* (par 13)
+chains wind streamers around a smoke lane you climb over; roost 5
+*Weathervane Heights* (par 16) hangs two ribbons at layer 2 directly
+over tall chimneys; roost 6 *The Perch Above the Roofs* (par 20, four
+ribbons) puts the perch itself at layer 2 — gather low, climb late,
+land high. All pars solver-certified; random / same-direction /
+alternating / no-input bots still fail every roost.
+
+Polish from the M1 live playtest: the stage card now hides behind the
+complete panel instead of overlapping it, the perch objective checks
+off on a win, and sun-ribbons gained a cross-ring and coral heart so
+they never read as an edge-on sliver. The menu lays six pennant cards
+out in a 3×2 grid.
+
 ## v0.1.0 — M1 core (2026-12-17)
 
 First flight. Game #51 in the sprint series and the first 3D game of
