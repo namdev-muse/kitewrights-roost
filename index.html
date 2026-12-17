@@ -6,7 +6,7 @@
 <title>The Kitewright's Roost — a dawn rooftop kite puzzle</title>
 <meta name="description" content="The Kitewright's Roost: a 3D rooftop kite-guiding puzzle. Step the coral kite over terracotta roofs, ride wind streamers, climb between height layers, gather every sun-ribbon and land on the roost perch before your moves run out.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=0.3.0">
+<link rel="stylesheet" href="style.css?v=0.4.0">
 <script type="importmap">
 {
   "imports": {
@@ -27,6 +27,8 @@
     <span id="hud-detail">Move 0 / 11 · par 8</span>
     <span id="hud-ribbons">Ribbons 0/2</span>
     <span id="hud-layer">Layer 0</span>
+    <span id="hud-twine" class="hidden">Twine 0</span>
+    <span id="hud-gust" class="hidden">Gust</span>
     <span id="hud-score">~0 pts</span>
     <button id="btn-mute-hud" class="brass-btn" type="button" aria-label="Toggle sound">♪</button>
     <button id="btn-pause" class="brass-btn" type="button" aria-label="Pause game">II</button>
@@ -42,6 +44,10 @@
     <button id="chip-twine" class="chip" type="button">? Twine</button>
     <button id="chip-gust" class="chip" type="button">? Gusts</button>
   </div>
+  <div class="sys-row">
+    <button id="btn-anchor" class="sys-btn hidden" type="button">⚓ Anchor · 2 twine (F)</button>
+    <button id="btn-extra" class="sys-btn hidden" type="button">＋ Extra move · 3 twine (B)</button>
+  </div>
   <p id="hint" class="hint"></p>
 </div>
 
@@ -55,7 +61,7 @@
   <button id="pad-down" class="pad pad-down" type="button" aria-label="Dive a layer"><span class="p-arrow">⇓</span><span class="p-label">Dive</span><span class="p-key">Shift</span></button>
 </div>
 
-<p id="controls-line" class="hidden">Step with pads, arrows or WASD · Space climb · Shift dive · R restage · P pause · M mute</p>
+<p id="controls-line" class="hidden">Step with pads, arrows or WASD · Space climb · Shift dive · F anchor · B extra move · R restage · P pause · M mute</p>
 <div id="toast" class="toast" aria-hidden="true"><span id="toast-text"></span></div>
 
 <section id="screen-menu" class="screen open" aria-label="Main menu">
@@ -81,6 +87,7 @@
       <li><strong>Climb / dive</strong> between three height layers (Space / Shift). Each costs a move; ribbons only count at their own layer.</li>
       <li><strong>Chimneys</strong> block the low layers and <strong>smoke columns</strong> refuse you outright — refusals are named and free.</li>
       <li><strong>Wind streamers</strong> (painted arrows) shove you one extra cell when you land on them.</li>
+      <li>From roost 7, <strong>thermals</strong> (spiral updrafts) lift you a layer free; from roost 8, spend <strong>twine</strong> to anchor against a push (F, 2) or buy a move (B, 3); from roost 9, <strong>gusts</strong> shove you on a telegraphed countdown.</li>
       <li>Gather <strong>every sun-ribbon</strong>, then land on the <strong>brass perch</strong> within the move budget. Par earns rank S.</li>
     </ul>
     <button id="btn-how-back" class="primary" type="button">Back to the roost</button>
@@ -135,6 +142,6 @@
   </div>
 </section>
 
-<script type="module" src="game.js?v=0.3.0"></script>
+<script type="module" src="game.js?v=0.4.0"></script>
 </body>
 </html>

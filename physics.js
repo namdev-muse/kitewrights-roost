@@ -1,4 +1,4 @@
-// The Kitewright's Roost v0.3.0 — pure deterministic sim.
+// The Kitewright's Roost v0.4.0 — pure deterministic sim.
 // No DOM, no Three.js, no Math.random. Step the coral kite one cell
 // N/E/S/W per tap over a 9x7 dawn-rooftop grid at height layer 0/1/2;
 // climb/dive one layer costs a move. Chimneys block layer 0 (tall ones
@@ -6,12 +6,15 @@
 // kite one extra cell after a step lands on them (chain at most once).
 // Collect every sun-ribbon at its layer, then land on the roost perch
 // within the move budget (par + 3).
-// Depth systems are defined + unit-tested here and sealed in the M1 UI
-// ("?" chips); they bind at M4: thermals (updraft cells lift +1 layer
-// free), twine economy (spare moves bank as twine; 2 anchors against
-// the next wind/gust push, 3 buys an extra move), gust schedule
-// (every N paid moves a telegraphed gust pushes the kite one cell).
-export const VERSION = '0.3.0';
+// Depth systems bound at M4 (v0.4.0), one at a time: thermals from
+// roost 7 (updraft cells lift +1 layer free), twine economy from
+// roost 8 (spare moves bank as twine; 2 anchors against the next
+// wind/gust push, 3 buys an extra move; each twine roost also grants
+// a 6-twine kitewright's allowance, unspent allowance returns), gust
+// schedule from roost 9 (every N paid moves a telegraphed gust pushes
+// the kite one cell). Roosts 9-12 pars require all three: the solver
+// line anchors, rides thermals and weathers gusts (asserted in tests).
+export const VERSION = '0.4.0';
 export const W = 9, H = 7, MAX_LAYER = 2;
 export const DIRS = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
 export const ACTIONS = ['N', 'E', 'S', 'W', 'up', 'down', 'anchor', 'extra'];
@@ -109,7 +112,7 @@ export const LEVELS = [
   },
   {
     name: 'Saltwind Lane', district: 'Slatewater Docks',
-    hint: 'Slatewater Docks: the streamers run with the harbour wind — ride three of them and land one layer up.',
+    hint: 'Slatewater Docks: spiral thermals lift the kite a layer for free — step into the updraft, save the climb.',
     start: { x: 0, y: 6, layer: 0 }, perch: { x: 8, y: 0, layer: 1 },
     ribbons: [{ x: 2, y: 4, layer: 0 }, { x: 4, y: 2, layer: 1 }, { x: 6, y: 4, layer: 0 }, { x: 7, y: 1, layer: 1 }],
     chimneys: [
@@ -118,12 +121,12 @@ export const LEVELS = [
     ],
     smoke: [{ x: 4, y: 4, layer: 0 }, { x: 6, y: 2, layer: 1 }],
     wind: [{ x: 1, y: 5, dir: 'N' }, { x: 3, y: 3, dir: 'E' }, { x: 5, y: 1, dir: 'E' }, { x: 7, y: 2, dir: 'N' }],
-    thermals: [], gust: null,
-    systems: { thermal: false, twine: false, gust: false }, par: 18,
+    thermals: [{ x: 4, y: 2 }, { x: 7, y: 1 }], gust: null,
+    systems: { thermal: true, twine: false, gust: false }, par: 16,
   },
   {
     name: 'The Mast Forest', district: 'Slatewater Docks',
-    hint: 'Masts and tall chimneys crowd the lane — the middle streamer is a shortcut only at the right layer.',
+    hint: 'Twine unseals: anchor (F, 2 twine) to refuse the next push, or buy an extra move (B, 3 twine). Thermals still lift free.',
     start: { x: 0, y: 3, layer: 0 }, perch: { x: 8, y: 4, layer: 0 },
     ribbons: [{ x: 2, y: 1, layer: 1 }, { x: 4, y: 5, layer: 0 }, { x: 6, y: 2, layer: 1 }, { x: 7, y: 5, layer: 0 }],
     chimneys: [
@@ -132,12 +135,12 @@ export const LEVELS = [
     ],
     smoke: [{ x: 4, y: 3, layer: 1 }, { x: 5, y: 5, layer: 0 }, { x: 3, y: 0, layer: 0 }],
     wind: [{ x: 1, y: 3, dir: 'E' }, { x: 4, y: 4, dir: 'E' }, { x: 6, y: 3, dir: 'N' }],
-    thermals: [], gust: null,
-    systems: { thermal: false, twine: false, gust: false }, par: 22,
+    thermals: [{ x: 2, y: 1 }, { x: 6, y: 2 }], gust: null,
+    systems: { thermal: true, twine: true, gust: false }, par: 20,
   },
   {
     name: "The Harbourmaster's Perch", district: 'Slatewater Docks',
-    hint: 'Five ribbons over the docks, the perch a layer up — gather the low ones before you climb for good.',
+    hint: 'Gusts unseal: every 5th move a north gust shoves the kite — watch the countdown, anchor or ride it.',
     start: { x: 0, y: 6, layer: 0 }, perch: { x: 8, y: 6, layer: 1 },
     ribbons: [
       { x: 1, y: 3, layer: 0 }, { x: 3, y: 4, layer: 2 }, { x: 5, y: 1, layer: 1 },
@@ -149,12 +152,12 @@ export const LEVELS = [
     ],
     smoke: [{ x: 4, y: 5, layer: 0 }, { x: 6, y: 3, layer: 1 }, { x: 2, y: 1, layer: 0 }],
     wind: [{ x: 1, y: 5, dir: 'N' }, { x: 4, y: 2, dir: 'E' }, { x: 6, y: 1, dir: 'S' }],
-    thermals: [], gust: null,
-    systems: { thermal: false, twine: false, gust: false }, par: 24,
+    thermals: [{ x: 3, y: 4 }, { x: 8, y: 6 }], gust: { every: 5, dir: 'N' },
+    systems: { thermal: true, twine: true, gust: true }, par: 21,
   },
   {
     name: 'Bells Over Slate', district: 'Clocktower Heights',
-    hint: 'Clocktower Heights: ring the round from bell to bell — high ribbons first, the low one on the way down.',
+    hint: 'Clocktower Heights: a north gust every 4th move. Thermals, twine and timing — par needs all three.',
     start: { x: 0, y: 0, layer: 0 }, perch: { x: 8, y: 6, layer: 1 },
     ribbons: [{ x: 2, y: 2, layer: 1 }, { x: 4, y: 0, layer: 2 }, { x: 5, y: 4, layer: 0 }, { x: 7, y: 3, layer: 1 }],
     chimneys: [
@@ -163,12 +166,12 @@ export const LEVELS = [
     ],
     smoke: [{ x: 4, y: 2, layer: 0 }, { x: 6, y: 3, layer: 1 }, { x: 3, y: 4, layer: 0 }],
     wind: [{ x: 1, y: 1, dir: 'S' }, { x: 4, y: 3, dir: 'E' }, { x: 6, y: 4, dir: 'S' }],
-    thermals: [], gust: null,
-    systems: { thermal: false, twine: false, gust: false }, par: 23,
+    thermals: [{ x: 2, y: 2 }, { x: 7, y: 3 }], gust: { every: 4, dir: 'N' },
+    systems: { thermal: true, twine: true, gust: true }, par: 20,
   },
   {
     name: 'The Weathervane Court', district: 'Clocktower Heights',
-    hint: 'A court of weathervanes: sweep both wings low, then take the centre ribbon at layer 2 and land high.',
+    hint: 'A court of weathervanes under a south gust every 4th move — anchor the shoves you cannot ride.',
     start: { x: 4, y: 6, layer: 0 }, perch: { x: 4, y: 0, layer: 2 },
     ribbons: [
       { x: 1, y: 4, layer: 0 }, { x: 7, y: 4, layer: 0 }, { x: 2, y: 2, layer: 1 },
@@ -180,12 +183,12 @@ export const LEVELS = [
     ],
     smoke: [{ x: 3, y: 5, layer: 0 }, { x: 5, y: 5, layer: 0 }, { x: 4, y: 1, layer: 1 }],
     wind: [{ x: 1, y: 3, dir: 'N' }, { x: 7, y: 3, dir: 'N' }, { x: 4, y: 5, dir: 'N' }],
-    thermals: [], gust: null,
-    systems: { thermal: false, twine: false, gust: false }, par: 26,
+    thermals: [{ x: 6, y: 2 }, { x: 4, y: 3 }], gust: { every: 4, dir: 'S' },
+    systems: { thermal: true, twine: true, gust: true }, par: 22,
   },
   {
     name: "The Kitewright's Own Roost", district: 'Clocktower Heights',
-    hint: 'The kitewright\'s own roost: every streamer, every layer, five ribbons — land on the high perch at dawn.',
+    hint: 'The kitewright\'s own roost: south gust every 5th move, two thermals, five ribbons — spend twine like a kitewright.',
     start: { x: 0, y: 6, layer: 0 }, perch: { x: 8, y: 0, layer: 2 },
     ribbons: [
       { x: 2, y: 3, layer: 0 }, { x: 3, y: 1, layer: 2 }, { x: 5, y: 5, layer: 1 },
@@ -201,19 +204,27 @@ export const LEVELS = [
       { x: 5, y: 0, layer: 0 }, { x: 2, y: 2, layer: 1 },
     ],
     wind: [{ x: 1, y: 4, dir: 'N' }, { x: 4, y: 4, dir: 'E' }, { x: 6, y: 3, dir: 'N' }, { x: 7, y: 3, dir: 'E' }],
-    thermals: [], gust: null,
-    systems: { thermal: false, twine: false, gust: false }, par: 27,
+    thermals: [{ x: 3, y: 1 }, { x: 7, y: 4 }], gust: { every: 5, dir: 'S' },
+    systems: { thermal: true, twine: true, gust: true }, par: 24,
   },
 ];
-for (const lv of LEVELS) lv.budget = lv.par + 3;
+for (const lv of LEVELS) {
+  lv.budget = lv.par + 3;
+  lv.twineGrant = lv.systems.twine ? 6 : 0; // kitewright's allowance
+}
 
+const indexCache = new WeakMap();
 export function indexLevel(level) {
+  const cached = indexCache.get(level);
+  if (cached) return cached;
   const chim = new Map(), smoke = new Set(), wind = new Map(), therm = new Set();
   for (const c of level.chimneys || []) chim.set(key(c.x, c.y), c);
   for (const s of level.smoke || []) smoke.add(key(s.x, s.y) + ',' + s.layer);
   for (const w of level.wind || []) wind.set(key(w.x, w.y), w.dir);
   for (const t of level.thermals || []) therm.add(key(t.x, t.y));
-  return { chim, smoke, wind, therm };
+  const idx = { chim, smoke, wind, therm };
+  indexCache.set(level, idx);
+  return idx;
 }
 
 // Why a cell cannot be entered at a layer, or null if free.
@@ -229,7 +240,7 @@ export function createState(level, opts = {}) {
   return {
     x: level.start.x, y: level.start.y, layer: level.start.layer,
     ribbons: 0, moves: 0, status: 'playing', // playing|won|lost
-    twine: opts.twine || 0, anchored: false, extraMoves: 0,
+    twine: (opts.twine || 0) + (level.twineGrant || 0), anchored: false, extraMoves: 0,
     lastEvents: [],
   };
 }
@@ -343,10 +354,12 @@ export function applyAction(level, state, action) {
 
 export function cloneState(s) { return { ...s, lastEvents: [] }; }
 
-// Exact BFS solver: kite pos + layer + ribbon mask (+ gust phase and
-// anchor when bound). 'extra' is a rescue purchase, never on an
-// optimal line, so it is excluded. Returns the shortest action list
-// or null. Twine for solver runs is generous when the system is bound.
+// Exact solver: Dijkstra over kite pos + layer + ribbon mask (+ gust
+// phase and anchor when bound), costed in PAID moves — anchoring is a
+// free action, so it is a 0-cost edge and the returned path may hold
+// more actions than par. 'extra' is a rescue purchase, never on an
+// optimal line, so it is excluded. Twine is generous in solver runs;
+// shipped pars need at most the 6-twine allowance (asserted in tests).
 export function solve(level) {
   level = { ...level, budget: 9999 }; // par = true shortest line
   const start = createState(level, { twine: level.systems.twine ? 99 : 0 });
@@ -354,8 +367,9 @@ export function solve(level) {
   const skey = (s) => [s.x, s.y, s.layer, s.ribbons, phase(s), s.anchored ? 1 : 0].join(',');
   const acts = ['N', 'E', 'S', 'W', 'up', 'down'];
   if (level.systems.twine) acts.push('anchor');
-  const seen = new Map([[skey(start), null]]);
+  const dist = new Map([[skey(start), 0]]);
   let frontier = [{ state: start, path: [] }];
+  let best = null;
   while (frontier.length) {
     const next = [];
     for (const { state, path } of frontier) {
@@ -364,15 +378,33 @@ export function solve(level) {
         const r = applyAction(level, s, a);
         if (!r.ok) continue;
         const p = [...path, a];
-        if (s.status === 'won') return p;
+        if (s.status === 'won') {
+          if (!best || s.moves < best.moves) best = { moves: s.moves, path: p };
+          continue;
+        }
         if (s.status !== 'playing') continue;
         const k = skey(s);
-        if (!seen.has(k)) { seen.set(k, p); next.push({ state: s, path: p }); }
+        if (dist.has(k) && dist.get(k) <= s.moves) continue;
+        dist.set(k, s.moves);
+        (a === 'anchor' ? frontier : next).push({ state: s, path: p });
       }
     }
     frontier = next;
+    if (best && frontier.length
+      && Math.min(...frontier.map((f) => f.state.moves)) >= best.moves) break;
   }
-  return null;
+  return best ? best.path : null;
+}
+
+export function paidMoves(path) {
+  return path.filter((a) => a !== 'anchor' && a !== 'extra').length;
+}
+
+// Paid moves until the next gust shove (1 = the very next move), or
+// null when gusts are not bound on this roost.
+export function gustCountdown(level, state) {
+  if (!level.systems.gust || !level.gust) return null;
+  return level.gust.every - (state.moves % level.gust.every);
 }
 
 export function scoreFor(level, state) {
@@ -391,7 +423,7 @@ export function rankFor(level, moves) {
   return 'B';
 }
 
-// Spare moves banked as twine on a win (M4 economy, defined at M1).
+// Spare moves banked as twine on a win (unspent allowance returns).
 export function twineBanked(level, state) {
   return state.status === 'won' ? Math.max(0, budgetOf(level, state) - state.moves) : 0;
 }

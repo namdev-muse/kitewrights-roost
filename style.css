@@ -1,4 +1,4 @@
-/* The Kitewright's Roost v0.3.0 — stitched-canvas pennant UI kit.
+/* The Kitewright's Roost v0.4.0 — stitched-canvas pennant UI kit.
    Dawn rooftops: terracotta, slate, cream plaster, brass, coral kite. */
 :root{
   --cream:#f7ecd4; --canvas:#fdf6e3; --ink:#3a2a22; --terra:#c05a36;
@@ -17,19 +17,23 @@ button{font-family:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 
 /* HUD pennant */
-#hud{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;width:min(920px,94vw)}
-.hud-pennant{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;
+#hud{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;width:min(1040px,96vw)}
+.hud-pennant{display:flex;align-items:center;gap:11px;flex-wrap:wrap;justify-content:center;
   background:linear-gradient(180deg,var(--canvas),var(--cream));
   border:2px solid var(--stitch);border-radius:6px 6px 14px 14px;
   box-shadow:0 4px 0 rgba(120,60,30,.35),0 10px 24px rgba(60,30,10,.3);
   padding:8px 18px;position:relative}
 .hud-pennant::after{content:"";position:absolute;inset:4px;border:1.5px dashed var(--stitch);
   border-radius:4px 4px 10px 10px;pointer-events:none;opacity:.65}
-#hud-level{font-weight:bold;letter-spacing:.02em}
+#hud-level{font-weight:bold;letter-spacing:.02em;font-size:15.5px}
 #hud-moves{font-size:30px;font-weight:bold;color:var(--terra-deep);display:flex;align-items:center;gap:6px}
 .kite-glyph{width:16px;height:22px;background:linear-gradient(135deg,var(--coral) 50%,var(--cream) 50%);
   clip-path:polygon(50% 0,100% 42%,50% 100%,0 42%);display:inline-block}
-#hud-detail,#hud-ribbons,#hud-layer,#hud-score{font-size:15px;color:var(--slate)}
+#hud-detail,#hud-ribbons,#hud-layer,#hud-score,#hud-twine,#hud-gust{font-size:15px;color:var(--slate)}
+#hud-twine{color:var(--terra-deep);font-weight:bold}
+#hud-gust{font-weight:bold;color:#7d5a1c;background:#f3d488;border:1.5px dashed var(--stitch);
+  border-radius:999px;padding:1px 10px}
+#hud-gust.gust-imminent{background:var(--coral);color:#fff7ea;border-color:var(--terra-deep)}
 #hud-score{color:var(--terra-deep);font-weight:bold}
 .brass-btn{background:radial-gradient(circle at 35% 30%,var(--brass-hi),var(--brass) 70%);
   border:2px solid #7d5a1c;color:#3d2a08;border-radius:50%;width:34px;height:34px;
@@ -54,6 +58,15 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .chip{background:#efe0c2;border:1.5px dashed var(--stitch);border-radius:999px;
   padding:4px 10px;font-size:13px;color:var(--ink);transition:transform .12s,background .12s}
 .chip:hover{transform:translateY(-2px);background:#f7ecd4}
+.chip-live{background:linear-gradient(180deg,#f3d488,#e9c46a);border-style:solid;
+  border-color:#7d5a1c;font-weight:bold;color:#3d2a08}
+.sys-row{display:flex;gap:6px;margin:8px 0 2px}
+.sys-btn{flex:1;background:linear-gradient(180deg,#f3d488,var(--brass-hi));
+  border:2px solid #7d5a1c;border-radius:8px;padding:7px 4px;font-size:13px;
+  font-weight:bold;color:#3d2a08;box-shadow:0 3px 0 #7d5a1c;transition:transform .12s}
+.sys-btn:hover:not(:disabled){transform:translateY(-1px)}
+.sys-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #7d5a1c}
+.sys-btn:disabled{opacity:.45;cursor:default}
 .hint{font-size:13.5px;font-style:italic;color:var(--slate);margin:8px 0 0;line-height:1.45}
 
 /* Brass direction pads */

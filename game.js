@@ -1,7 +1,7 @@
-// The Kitewright's Roost v0.3.0 — 3D dawn-rooftop kite puzzle.
+// The Kitewright's Roost v0.4.0 — 3D dawn-rooftop kite puzzle.
 // Three.js 0.160.0 pinned CDN, no build step. Sim in physics.js.
 import * as THREE from 'three';
-import { VERSION, LEVELS, W, H, createState, applyAction, scoreFor, rankFor, budgetOf, twineBanked } from './physics.js';
+import { VERSION, LEVELS, W, H, createState, applyAction, scoreFor, rankFor, budgetOf, twineBanked, gustCountdown, ANCHOR_COST, EXTRA_COST } from './physics.js';
 
 const $ = (s) => document.querySelector(s);
 const SAVE_KEY = 'kitewrights-roost-save';
@@ -335,10 +335,10 @@ function burst(pos, color, n = 22) {
 }
 
 // ---------- per-stage props ----------
-let stageGroup = null, ribbonMeshes = [], streamerMeshes = [], smokePuffs = [];
+let stageGroup = null, ribbonMeshes = [], streamerMeshes = [], smokePuffs = [], thermalMeshes = [];
 function buildStage(level) {
   if (stageGroup) { scene.remove(stageGroup); }
-  stageGroup = new THREE.Group(); ribbonMeshes = []; streamerMeshes = []; smokePuffs = [];
+  stageGroup = new THREE.Group(); ribbonMeshes = []; streamerMeshes = []; smokePuffs = []; thermalMeshes = [];
   for (const c of level.chimneys) {
     const g = new THREE.Group();
     const hgt = c.tall ? 2.1 : 1.25;
@@ -389,6 +389,36 @@ function buildStage(level) {
     g.rotation.y = dirAngle[w.dir];
     g.position.set(cellX(w.x), 2.52, cellZ(w.y));
     stageGroup.add(g);
+  }
+  for (const t of level.thermals || []) {
+    // Authored thermal: brass-rimmed updraft disc, translucent rising
+    // cone, and a helix of coral/gold streamer ribbons spiralling up.
+    const g = new THREE.Group();
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.68, 0.09, 22),
+      new THREE.MeshStandardMaterial({ color: 0xe07840, roughness: 0.5 }));
+    disc.receiveShadow = true; g.add(disc);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.045, 8, 26), MAT.brass);
+    rim.rotation.x = Math.PI / 2; rim.position.y = 0.05; g.add(rim);
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.58, 2.3, 18, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xffd9a3, transparent: true, opacity: 0.22,
+        side: THREE.DoubleSide, depthWrite: false }));
+    cone.position.y = 1.2; g.add(cone);
+    const helix = new THREE.Group();
+    for (let i = 0; i < 9; i++) {
+      const a = i * 0.85, r = 0.52 - i * 0.02;
+      const rib = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.2),
+        new THREE.MeshStandardMaterial({ color: [0xe85d4a, 0xe9a820, 0xfdf3d8][i % 3],
+          side: THREE.DoubleSide, roughness: 0.7 }));
+      rib.position.set(Math.cos(a) * r, 0.3 + i * 0.24, Math.sin(a) * r);
+      rib.rotation.y = -a; rib.rotation.z = 0.45;
+      helix.add(rib);
+    }
+    g.add(helix);
+    const arrowUp = new THREE.Mesh(new THREE.ConeGeometry(0.27, 0.55, 4), MAT.gold);
+    arrowUp.rotation.y = Math.PI / 4; arrowUp.position.y = 2.65; arrowUp.castShadow = true;
+    g.add(arrowUp);
+    g.position.set(cellX(t.x), 2.52, cellZ(t.y));
+    stageGroup.add(g); thermalMeshes.push({ helix, arrowUp, phase: t.x * 1.7 + t.y });
   }
   level.ribbons.forEach((r) => {
     const g = new THREE.Group();
@@ -518,6 +548,18 @@ function refreshHUD() {
   const got = level.ribbons.filter((_, i) => state.ribbons & (1 << i)).length;
   $('#hud-ribbons').textContent = `Ribbons ${got}/${level.ribbons.length}`;
   $('#hud-layer').textContent = `Layer ${state.layer}`;
+  const tw = $('#hud-twine'), gu = $('#hud-gust');
+  tw.classList.toggle('hidden', !level.systems.twine);
+  if (level.systems.twine)
+    tw.textContent = `Twine ${state.twine}${state.anchored ? ' · anchored' : ''}`;
+  const cd = gustCountdown(level, state);
+  gu.classList.toggle('hidden', cd === null);
+  if (cd !== null) {
+    const arrow = { N: '↑', E: '→', S: '↓', W: '←' }[level.gust.dir];
+    gu.textContent = `Gust ${arrow} in ${cd}`;
+    gu.classList.toggle('gust-imminent', cd === 1);
+  }
+  refreshChips();
   $('#hud-score').textContent = (state.status === 'won' ? '' : '~') + scoreFor(level, state) + ' pts';
   $('#hud-bar').style.width = Math.max(0, (left / budgetOf(level, state)) * 100) + '%';
   $('#hud-par-marker').style.left = ((budgetOf(level, state) - level.par) / budgetOf(level, state) * 100) + '%';
@@ -567,14 +609,20 @@ function act(action) {
     }
     if (e.type === 'wind') { sfx.wind(); toast('Wind streamer shoves the kite!'); }
     if (e.type === 'gust') { sfx.wind(); toast('A gust shoves the kite!'); }
-    if (e.type === 'thermal') toast('Thermal lifts the kite a layer!');
+    if (e.type === 'thermal') {
+      toast('Thermal lifts the kite a layer!');
+      burst(kiteTarget(), 0xffd9a3, 14); tone(587, 0.3, 'sine', 0.1);
+    }
+    if (e.type === 'anchor-set') toast('Anchored — the next push will be refused.');
+    if (e.type === 'anchored') toast(`Anchor holds against the ${e.kind}!`);
+    if (e.type === 'extra-move') toast('Extra move bought with twine.');
     if (e.type === 'push-blocked') toast(`The ${e.kind} push is blocked by the ${e.reason}.`);
   }
   if (!r.events.some((e) => ['ribbon', 'wind', 'gust'].includes(e.type))) sfx.step();
   refreshHUD();
   if (state.status === 'won') {
     const banked = twineBanked(level, state);
-    save.twine = state.twine + banked;
+    save.twine = Math.max(0, state.twine - (level.twineGrant || 0)) + banked;
     const rank = rankFor(level, state.moves);
     const score = scoreFor(level, state);
     if (!save.best[levelIndex] || score > save.best[levelIndex]) save.best[levelIndex] = score;
@@ -616,6 +664,8 @@ addEventListener('keydown', (e) => {
   }
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { if (screen === 'game') act('down'); return; }
   if (KEYMAP[e.code]) { e.preventDefault(); if (screen === 'game') act(KEYMAP[e.code]); return; }
+  if (e.code === 'KeyF' && screen === 'game') act('anchor');
+  if (e.code === 'KeyB' && screen === 'game') act('extra');
   if (e.code === 'KeyR' && (screen === 'game' || screen === 'pause' || screen === 'gameover')) startLevel(levelIndex);
   if (e.code === 'KeyP') {
     if (screen === 'game') showScreen('pause');
@@ -647,13 +697,40 @@ $('#btn-replay').addEventListener('click', () => startLevel(levelIndex));
 $('#btn-complete-menu').addEventListener('click', () => { refreshCards(); showScreen('menu'); });
 $('#btn-retry').addEventListener('click', () => startLevel(levelIndex));
 $('#btn-gameover-menu').addEventListener('click', () => { refreshCards(); showScreen('menu'); });
-const SEALED = {
-  '#chip-thermal': 'Thermals — sealed. Later roosts hide updrafts that lift the kite a layer for free.',
-  '#chip-twine': 'Twine — sealed. Spare moves will bank as twine to anchor against wind or buy a move.',
-  '#chip-gust': 'Gusts — sealed. Later roosts schedule telegraphed gusts that shove the kite.',
-};
-for (const [id, text] of Object.entries(SEALED))
-  $(id).addEventListener('click', () => { toast(text); sfx.click(); });
+const CHIP_INFO = [
+  ['#chip-thermal', 'thermal', '↑ Thermals', '? Thermals',
+    (lv) => `Thermals live: ${lv.thermals.length} spiral updrafts lift the kite a layer for free.`,
+    'Thermals — sealed until roost 7. Spiral updrafts will lift the kite a layer for free.'],
+  ['#chip-twine', 'twine', '✂ Twine', '? Twine',
+    (lv, st) => `Twine live: ${st.twine} in hand. Anchor (F) costs ${ANCHOR_COST} and refuses the next push; an extra move (B) costs ${EXTRA_COST}.`,
+    'Twine — sealed until roost 8. Spare moves bank as twine to anchor against wind or buy a move.'],
+  ['#chip-gust', 'gust', '≋ Gusts', '? Gusts',
+    (lv, st) => `Gusts live: a ${{ N: 'north', E: 'east', S: 'south', W: 'west' }[lv.gust.dir]} gust shoves the kite every ${lv.gust.every} moves — next in ${gustCountdown(lv, st)}.`,
+    'Gusts — sealed until roost 9. Telegraphed gusts will shove the kite on a schedule.'],
+];
+function refreshChips() {
+  for (const [id, sys, liveLabel, sealedLabel] of CHIP_INFO) {
+    const el = $(id), live = level.systems[sys];
+    el.textContent = live ? liveLabel : sealedLabel;
+    el.classList.toggle('chip-live', live);
+  }
+  const anchorBtn = $('#btn-anchor'), extraBtn = $('#btn-extra');
+  const twineLive = level.systems.twine;
+  anchorBtn.classList.toggle('hidden', !twineLive);
+  extraBtn.classList.toggle('hidden', !twineLive);
+  if (twineLive && state) {
+    anchorBtn.disabled = state.twine < ANCHOR_COST || state.anchored;
+    anchorBtn.textContent = state.anchored ? 'Anchored ✓' : `⚓ Anchor · ${ANCHOR_COST} twine (F)`;
+    extraBtn.disabled = state.twine < EXTRA_COST;
+    extraBtn.textContent = `＋ Extra move · ${EXTRA_COST} twine (B)`;
+  }
+}
+for (const [id, sys, , , liveText, sealedText] of CHIP_INFO)
+  $(id).addEventListener('click', () => {
+    toast(level.systems[sys] ? liveText(level, state) : sealedText); sfx.click();
+  });
+$('#btn-anchor').addEventListener('click', () => act('anchor'));
+$('#btn-extra').addEventListener('click', () => act('extra'));
 $('#set-shake').checked = save.shake;
 $('#set-flash').checked = save.flash;
 $('#set-volume').value = save.volume;
@@ -714,6 +791,10 @@ function animate() {
   for (const s of streamerMeshes) {
     if (s.vane) s.mesh.rotation.y = Math.sin(elapsed * 0.7 + s.phase) * 0.6;
     else { s.mesh.rotation.x = Math.sin(elapsed * 6 + s.phase) * 0.55; s.mesh.rotation.z = Math.cos(elapsed * 5 + s.phase) * 0.3; }
+  }
+  for (const t of thermalMeshes) {
+    t.helix.rotation.y = elapsed * 2.4 + t.phase;
+    t.arrowUp.position.y = 2.65 + Math.sin(elapsed * 2.6 + t.phase) * 0.12;
   }
   for (const p of smokePuffs) {
     p.mesh.position.y = p.base + Math.sin(elapsed * 1.4 + p.phase) * 0.08;

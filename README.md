@@ -26,27 +26,36 @@ before your moves run out.
 - Gather **every sun-ribbon**, then land on the **brass perch** within
   the move budget (par + 3). Finish at par for rank **S**; score, best
   and rank are saved per roost. Spare moves bank as **twine**.
-- **R** restage · **P** pause · **M** mute. Reduce-shake and
+- **F** anchor · **B** extra move · **R** restage · **P** pause · **M** mute. Reduce-shake and
   reduce-flashing toggles live in Settings.
 
-Later roosts will unseal **thermals** (updrafts that lift the kite a
-layer for free), the **twine economy** (anchor against wind, buy a
-move) and **gust schedules** (telegraphed shoves every few moves) —
-the sealed chips on the kitewright's card mark where they will bind.
+Depth systems unseal one at a time. From roost 7, **thermals** —
+spiral updrafts with a gold arrow — lift the kite a layer for free.
+From roost 8, the **twine economy**: spare moves bank as twine, each
+twine roost grants a 6-twine kitewright's allowance (unspent returns),
+**F** anchors for 2 twine to refuse the next wind/gust push, and
+**B** buys an extra move for 3. From roost 9, **gust schedules**
+shove the kite one cell every few paid moves, with the direction and
+countdown in the HUD. Roosts 9–12 pars require all three systems at
+once — the solver line anchors, rides thermals and weathers gusts,
+and par is unreachable with any one system switched off (asserted in
+`tests/smoke.js`). The chips on the kitewright's card light up as
+each system binds.
 
-## Roosts (v0.3.0)
+## Roosts (v0.4.0)
 
 Twelve roosts over three districts, sawtooth-paced. **Terracotta
 Row** (warm dawn): *First Flight* (par 8), *Streamers over the Coop*
 (13), *Two Storeys of Dawn* (13), *Smoke Lane, Streamer Lane* (13),
 *Weathervane Heights* (16), *The Perch Above the Roofs* (20).
 **Slatewater Docks** (slate roofs, harbour masts, cooler light):
-*Saltwind Lane* (18), *The Mast Forest* (22), *The Harbourmaster's
-Perch* (24, five ribbons). **Clocktower Heights** (spires and bells,
-higher gold light): *Bells Over Slate* (23), *The Weathervane Court*
-(26), *The Kitewright's Own Roost* (27, five ribbons, perch at
-layer 2). Every par is certified by an exact BFS solver over kite
-position, layer and ribbons; random, same-direction, alternating-pair
+*Saltwind Lane* (16, thermals unseal), *The Mast Forest* (20, twine
+unseals), *The Harbourmaster's Perch* (21, five ribbons, gusts
+unseal). **Clocktower Heights** (spires and bells, higher gold
+light): *Bells Over Slate* (20), *The Weathervane Court* (22), *The
+Kitewright's Own Roost* (24, five ribbons, perch at layer 2). Every
+par is certified by an exact solver over kite position, layer,
+ribbons, gust phase and anchor state; random, same-direction, alternating-pair
 and no-input bots fail every roost (asserted in `tests/bot.js`).
 
 ## Tech
