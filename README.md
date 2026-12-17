@@ -34,12 +34,15 @@ layer for free), the **twine economy** (anchor against wind, buy a
 move) and **gust schedules** (telegraphed shoves every few moves) —
 the sealed chips on the kitewright's card mark where they will bind.
 
-## Roosts (v0.1.0)
+## Roosts (v0.2.0)
 
-Three roosts over Terracotta Row, sawtooth-paced: *First Flight over
+Six roosts over Terracotta Row, sawtooth-paced: *First Flight over
 Terracotta Row* (par 8, teach step + ribbon + perch), *Streamers over
 the Coop* (par 13, wind + smoke spike), *Two Storeys of Dawn* (par 13,
-height layers). Every par is certified by an exact BFS solver over
+height layers), *Smoke Lane, Streamer Lane* (par 13, wind chains
+around smoke), *Weathervane Heights* (par 16, layer-2 ribbons over
+tall chimneys), *The Perch Above the Roofs* (par 20, the perch itself
+hangs at layer 2). Every par is certified by an exact BFS solver over
 kite position, layer and ribbons; random, same-direction,
 alternating-pair and no-input bots fail every roost (asserted in
 `tests/bot.js`).

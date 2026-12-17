@@ -1,4 +1,4 @@
-// The Kitewright's Roost v0.1.0 — 3D dawn-rooftop kite puzzle.
+// The Kitewright's Roost v0.2.0 — 3D dawn-rooftop kite puzzle.
 // Three.js 0.160.0 pinned CDN, no build step. Sim in physics.js.
 import * as THREE from 'three';
 import { VERSION, LEVELS, W, H, createState, applyAction, scoreFor, rankFor, budgetOf, twineBanked } from './physics.js';
@@ -325,6 +325,10 @@ function buildStage(level) {
     const g = new THREE.Group();
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.07, 10, 24), MAT.gold);
     ring.castShadow = true; g.add(ring);
+    const cross = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.055, 10, 24), MAT.gold);
+    cross.rotation.y = Math.PI / 2; cross.castShadow = true; g.add(cross);
+    const heart = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), MAT.coral);
+    g.add(heart);
     for (let i = 0; i < 2; i++) {
       const tailR = box(0.11, 0.42, 0.02, MAT.gold, -0.12 + i * 0.24, -0.45, 0);
       tailR.rotation.z = (i ? -1 : 1) * 0.35; g.add(tailR);
@@ -407,7 +411,7 @@ function showScreen(name) {
     $('#screen-' + id).classList.toggle('open', id === name);
   const inGame = ['game', 'pause', 'complete', 'gameover'].includes(name);
   $('#hud').classList.toggle('hidden', !inGame);
-  $('#stagecard').classList.toggle('hidden', !inGame);
+  $('#stagecard').classList.toggle('hidden', !(name === 'game' || name === 'pause'));
   $('#pads').classList.toggle('hidden', name !== 'game');
   $('#controls-line').classList.toggle('hidden', name !== 'game');
 }
@@ -426,7 +430,7 @@ function refreshCards() {
   const done = Object.keys(save.rank).length;
   $('#menu-tally').textContent = done
     ? `${done} of ${LEVELS.length} roosts landed · twine banked: ${save.twine}`
-    : 'Three roosts over Terracotta Row await their kitewright.';
+    : 'Six roosts over Terracotta Row await their kitewright.';
 }
 
 function refreshHUD() {
@@ -443,7 +447,7 @@ function refreshHUD() {
   const rows = level.ribbons.map((r, i) => {
     const done = state.ribbons & (1 << i);
     return `<div class="${done ? 'done' : ''}">${done ? '✓' : '○'} Sun-ribbon · layer ${r.layer}</div>`;
-  }).join('') + `<div class="${state.status === 'won' ? 'done' : ''}">◎ Land the brass perch · layer ${level.perch.layer}</div>`;
+  }).join('') + `<div class="${state.status === 'won' ? 'done' : ''}">${state.status === 'won' ? '✓' : '◎'} Land the brass perch · layer ${level.perch.layer}</div>`;
   $('#card-rows').innerHTML = rows;
   $('#hint').textContent = level.hint;
 }
@@ -625,7 +629,7 @@ function animate() {
   blob.scale.setScalar(blobScale);
   ribbonMeshes.forEach((r, i) => {
     if (!r.visible) return;
-    r.rotation.y = elapsed * 1.6 + i;
+    r.rotation.y = Math.sin(elapsed * 1.6 + i * 1.7) * 0.65;
     r.position.y = layerY(level.ribbons[i].layer) + Math.sin(elapsed * 2 + i * 2) * 0.09;
   });
   for (const s of streamerMeshes) {
