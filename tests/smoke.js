@@ -1,4 +1,4 @@
-// The Kitewright's Roost v0.2.0 — sim smoke tests: solver-certified
+// The Kitewright's Roost v0.3.0 — sim smoke tests: solver-certified
 // pars, named free denials, wind chain-once, smoke/chimney/layer
 // blocks, sealed depth systems + their bound behaviour (thermal lift,
 // twine anchor/extra, gust schedule), score/rank/twine banking.
@@ -12,11 +12,16 @@ const check = (name, cond, extra) => {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 };
 
-check('version is 0.2.0', VERSION === '0.2.0');
-check('six roosts (M2)', LEVELS.length === 6);
-check('M2 pars 13/16/20', LEVELS.slice(3).map((l) => l.par).join('/') === '13/16/20');
+check('version is 0.3.0', VERSION === '0.3.0');
+check('twelve roosts (M3)', LEVELS.length === 12);
+check('M2 pars 13/16/20', LEVELS.slice(3, 6).map((l) => l.par).join('/') === '13/16/20');
 check('roost 6 perch above the roofs (layer 2)', LEVELS[5].perch.layer === 2);
 check('roost 5 ribbons over tall chimneys at layer 2', LEVELS[4].ribbons.filter((r) => r.layer === 2).length === 2);
+check('M3 pars 18/22/24/23/26/27', LEVELS.slice(6).map((l) => l.par).join('/') === '18/22/24/23/26/27');
+check('three districts 6/3/3', ['Terracotta Row','Slatewater Docks','Clocktower Heights']
+  .map((d) => LEVELS.filter((l) => l.district === d).length).join('/') === '6/3/3');
+check('roost 12 perch at layer 2, five ribbons',
+  LEVELS[11].perch.layer === 2 && LEVELS[11].ribbons.length === 5);
 for (const lv of LEVELS) {
   const line = solve(lv);
   check(`${lv.name}: solver certifies par ${lv.par}`, line && line.length === lv.par,
