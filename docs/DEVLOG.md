@@ -1,5 +1,26 @@
 # Devlog — The Kitewright's Roost
 
+## v0.4.0 — M4 depth systems bound (2026-12-18)
+
+The sealed chips light up, one system at a time. **Thermals** unseal
+at roost 7: brass-rimmed updraft discs with a spiralling helix of
+coral/gold streamers and a bobbing gold arrow lift the kite a layer
+for free. **Twine** unseals at roost 8: anchor (**F**, 2 twine)
+refuses the next wind/gust push, an extra move (**B**, 3 twine)
+extends the budget, and each twine roost grants a 6-twine
+kitewright's allowance (unspent allowance returns; banked twine
+carries). **Gusts** unseal at roost 9: a telegraphed shove every
+4–5 paid moves, direction and countdown in the HUD, flashing coral
+when the next move triggers it.
+
+Late roosts were re-parred with the systems bound (16/20/21/20/22/24
+for roosts 7–12) and now *require* interaction: on roosts 9–12 the
+solver's par line anchors, rides a thermal and weathers a gust, and
+par is unreachable with twine or thermals switched off — asserted in
+the smoke tests. The solver now costs actions in paid moves
+(anchoring is a free 0-cost edge), and level indexing is cached, so
+certification runs in well under a second.
+
 ## v0.3.0 — M3 twelve roosts, three districts (2026-12-18)
 
 The flight widens. **Slatewater Docks** (roosts 7–9) re-palettes the
