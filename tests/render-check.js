@@ -1,7 +1,9 @@
-// The Kitewright's Roost v0.3.0 — headless render check: menu over the
+// The Kitewright's Roost v0.4.0 — headless render check: menu over the
 // live rooftop scene, denial names itself, solver line wins Roost 1
 // through public inputs (pads + keys), alternating spam loses Roost 2,
-// pause/settings/how screens, sealed chips answer by name, size sweep
+// pause/settings/how screens, sealed chips answer by name, M4 systems
+// live on roosts 7-12 (thermal chip lit, twine anchor spends, gust
+// countdown shows), size sweep
 // screenshots, no console errors. Run: node tests/render-check.js
 import { launchGame, makeChecker } from './browser-harness.js';
 import { LEVELS, solve } from '../physics.js';
@@ -21,7 +23,7 @@ try {
   check('menu renders', await page.locator('#screen-menu.open').count() === 1);
   check('title is The Kitewright\'s Roost',
     (await page.locator('#screen-menu h1').innerText()).includes('Kitewright'));
-  check('hook reports v0.3.0', await page.evaluate(() => window.__kitewright.version) === '0.3.0');
+  check('hook reports v0.4.0', await page.evaluate(() => window.__kitewright.version) === '0.4.0');
   check('twelve roost cards', await page.locator('.level-card').count() === 12);
   check('three district headings', await page.locator('#level-cards .district-label').count() === 3);
   check('canvas present', await page.locator('#canvas-wrap canvas').count() === 1);
@@ -74,7 +76,7 @@ try {
   await page.keyboard.press('r');
   await page.waitForTimeout(400);
   const line = solve(LEVELS[0]);
-  const keyFor = { N: 'ArrowUp', E: 'ArrowRight', S: 'ArrowDown', W: 'ArrowLeft', up: 'Space', down: 'Shift' };
+  const keyFor = { N: 'ArrowUp', E: 'ArrowRight', S: 'ArrowDown', W: 'ArrowLeft', up: 'Space', down: 'Shift', anchor: 'f' };
   for (let i = 0; i < line.length; i++) {
     if (i % 2 === 0) await jsClick('#pad-' + line[i].toLowerCase());
     else await page.keyboard.press(keyFor[line[i]]);
@@ -131,6 +133,37 @@ try {
     check(`deep link loads roost ${n}`, await page.evaluate(() => window.__kitewright.level()) === n);
     await game.shot(path.join(SHOTS, `roost${n}-1280x720.png`));
   }
+  // M4 systems: roost 7 thermal chip lit; roost 9 anchor + gust HUD.
+  await game.goto('?level=7&unlock=1');
+  await page.waitForTimeout(600);
+  check('roost 7 thermal chip live, twine/gust sealed',
+    await page.locator('#chip-thermal.chip-live').count() === 1
+    && await page.locator('#chip-twine.chip-live').count() === 0
+    && await page.locator('#btn-anchor.hidden').count() === 1);
+  await jsClick('#chip-thermal');
+  await page.waitForTimeout(200);
+  check('live thermal chip explains itself',
+    /Thermals live/.test(await page.locator('#toast-text').innerText()));
+  await game.goto('?level=9&unlock=1');
+  await page.waitForTimeout(600);
+  check('roost 9 all chips live, gust countdown + twine in HUD',
+    await page.locator('.chip-live').count() === 3
+    && /Gust ↑ in 5/.test(await page.locator('#hud-gust').innerText())
+    && /Twine \d+/.test(await page.locator('#hud-twine').innerText()));
+  await game.shot(path.join(SHOTS, 'roost9-1280x720.png'));
+  const twineBefore = await page.evaluate(() => window.__kitewright.state().twine);
+  await page.keyboard.press('f');
+  await waitIdle(); await page.waitForTimeout(150);
+  const anchored = await page.evaluate(() => window.__kitewright.state());
+  check('F anchors for 2 twine, free',
+    anchored.anchored === true && anchored.twine === twineBefore - 2 && anchored.moves === 0,
+    JSON.stringify(anchored));
+  await jsClick('#btn-extra');
+  await waitIdle(); await page.waitForTimeout(150);
+  const extra = await page.evaluate(() => window.__kitewright.state());
+  check('extra-move button buys budget for 3 twine',
+    extra.extraMoves === 1 && extra.twine === twineBefore - 5, JSON.stringify(extra));
+
   // Roost 12 (hardest): solver line wins live through public inputs.
   await game.goto('?level=12&unlock=1');
   await page.waitForTimeout(600);

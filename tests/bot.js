@@ -1,8 +1,8 @@
-// The Kitewright's Roost v0.3.0 — bot gates: random (0/500 seeded per
+// The Kitewright's Roost v0.4.0 — bot gates: random (0/500 seeded per
 // roost), same-direction, alternating-pair and no-input bots must fail
 // every roost; the solver line must win at par. Anti-slop proof that
 // one-strategy play never clears.
-import { LEVELS, createState, applyAction, solve } from '../physics.js';
+import { LEVELS, createState, applyAction, solve, paidMoves } from '../physics.js';
 
 let passed = 0, failed = 0;
 const check = (name, cond, extra) => {
@@ -41,7 +41,7 @@ for (const lv of LEVELS) {
   const s = createState(lv);
   for (const a of line) applyAction(lv, s, a);
   check(`${lv.name}: solver line wins at par ${lv.par}`,
-    s.status === 'won' && s.moves === lv.par);
+    s.status === 'won' && s.moves === lv.par && paidMoves(line) === lv.par);
 }
 
 console.log(`bot: ${passed} passed, ${failed} failed`);
