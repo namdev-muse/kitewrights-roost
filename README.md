@@ -1,0 +1,67 @@
+# The Kitewright's Roost
+
+A 3D dawn rooftop kite-guiding puzzle. Step the coral kite over
+terracotta roofs, ride the wind streamers, climb between three height
+layers, gather every sun-ribbon — then land on the brass roost perch
+before your moves run out.
+
+**Play:** https://namdev-muse.github.io/kitewrights-roost/
+
+![Menu over the dawn rooftops](docs/screenshots/menu-1280x720.png)
+![Guiding the kite over Terracotta Row](docs/screenshots/gameplay-1280x720.png)
+
+## How to fly
+
+- **Step** one rooftop cell per tap — arrow keys, WASD, or the brass
+  direction pads.
+- **Climb / dive** between height layers 0–2 with **Space** (climb;
+  dives at the ceiling) and **Shift** (dive), or the climb/dive pads.
+  Each costs a move. Sun-ribbons only count at their own layer — the
+  brass pips under a ribbon show its height.
+- **Chimneys** block layer 0 (tall chimneys with weathervanes block
+  layer 1 too). **Smoke columns** refuse entry outright. Every refusal
+  is named and free.
+- **Wind streamers** — painted arrows with fluttering ribbons — shove
+  the kite one extra cell when it lands on them (never chains twice).
+- Gather **every sun-ribbon**, then land on the **brass perch** within
+  the move budget (par + 3). Finish at par for rank **S**; score, best
+  and rank are saved per roost. Spare moves bank as **twine**.
+- **R** restage · **P** pause · **M** mute. Reduce-shake and
+  reduce-flashing toggles live in Settings.
+
+Later roosts will unseal **thermals** (updrafts that lift the kite a
+layer for free), the **twine economy** (anchor against wind, buy a
+move) and **gust schedules** (telegraphed shoves every few moves) —
+the sealed chips on the kitewright's card mark where they will bind.
+
+## Roosts (v0.1.0)
+
+Three roosts over Terracotta Row, sawtooth-paced: *First Flight over
+Terracotta Row* (par 8, teach step + ribbon + perch), *Streamers over
+the Coop* (par 13, wind + smoke spike), *Two Storeys of Dawn* (par 13,
+height layers). Every par is certified by an exact BFS solver over
+kite position, layer and ribbons; random, same-direction,
+alternating-pair and no-input bots fail every roost (asserted in
+`tests/bot.js`).
+
+## Tech
+
+Vanilla JavaScript + Three.js 0.160.0 (pinned CDN import map, no build
+step), static files on GitHub Pages. The sim (`physics.js`) is pure
+and deterministic — no DOM, no Three.js, no `Math.random` — and the
+solver searches it directly. ACES tone mapping, soft shadows, dawn
+sky-dome shader, authored kite/chimney/coop/water-tower/clock-tower
+forms, Web Audio plucks.
+
+## Develop
+
+```sh
+npm run serve        # http://localhost:8976
+npm test             # smoke + bot gates
+npm run render-check # headless browser: play, denials, size sweep
+npm run tail-check   # version/file consistency
+npm run screenshots  # refresh docs/screenshots/
+```
+
+MIT licensed. Built by Iggy (namdev-muse) as game #51 in a
+one-game-per-12-hours sprint series.

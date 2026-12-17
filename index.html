@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Kitewright's Roost — a dawn rooftop kite puzzle</title>
+<meta name="description" content="The Kitewright's Roost: a 3D rooftop kite-guiding puzzle. Step the coral kite over terracotta roofs, ride wind streamers, climb between height layers, gather every sun-ribbon and land on the roost perch before your moves run out.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css?v=0.1.0">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="canvas-wrap"></div>
+<div id="vignette" aria-hidden="true"></div>
+
+<div id="hud" class="hidden">
+  <div class="hud-pennant">
+    <span id="hud-level">Roost 1</span>
+    <span id="hud-moves" title="Moves left"><span class="kite-glyph" aria-hidden="true"></span><span id="hud-left">11</span></span>
+    <span id="hud-detail">Move 0 / 11 · par 8</span>
+    <span id="hud-ribbons">Ribbons 0/2</span>
+    <span id="hud-layer">Layer 0</span>
+    <span id="hud-score">~0 pts</span>
+    <button id="btn-mute-hud" class="brass-btn" type="button" aria-label="Toggle sound">♪</button>
+    <button id="btn-pause" class="brass-btn" type="button" aria-label="Pause game">II</button>
+  </div>
+  <div class="hud-track" aria-hidden="true"><span id="hud-bar"></span><span id="hud-par-marker" title="Par"></span></div>
+</div>
+
+<div id="stagecard" class="hidden" aria-label="Stage card">
+  <p class="card-title">Kitewright's card <span>gather ribbons, land the perch</span></p>
+  <div id="card-rows"></div>
+  <div class="chip-row">
+    <button id="chip-thermal" class="chip" type="button">? Thermals</button>
+    <button id="chip-twine" class="chip" type="button">? Twine</button>
+    <button id="chip-gust" class="chip" type="button">? Gusts</button>
+  </div>
+  <p id="hint" class="hint"></p>
+</div>
+
+<div id="pads" class="hidden" aria-label="Step the kite">
+  <button id="pad-n" class="pad pad-n" type="button" aria-label="Step north"><span class="p-arrow">▲</span><span class="p-label">North</span><span class="p-key">W / ↑</span></button>
+  <button id="pad-w" class="pad pad-w" type="button" aria-label="Step west"><span class="p-arrow">◀</span><span class="p-label">West</span><span class="p-key">A / ←</span></button>
+  <span class="pad-rose" aria-hidden="true"><span class="rose-n">N</span><span class="rose-dot"></span></span>
+  <button id="pad-e" class="pad pad-e" type="button" aria-label="Step east"><span class="p-arrow">▶</span><span class="p-label">East</span><span class="p-key">D / →</span></button>
+  <button id="pad-s" class="pad pad-s" type="button" aria-label="Step south"><span class="p-arrow">▼</span><span class="p-label">South</span><span class="p-key">S / ↓</span></button>
+  <button id="pad-up" class="pad pad-up" type="button" aria-label="Climb a layer"><span class="p-arrow">⇑</span><span class="p-label">Climb</span><span class="p-key">Space</span></button>
+  <button id="pad-down" class="pad pad-down" type="button" aria-label="Dive a layer"><span class="p-arrow">⇓</span><span class="p-label">Dive</span><span class="p-key">Shift</span></button>
+</div>
+
+<p id="controls-line" class="hidden">Step with pads, arrows or WASD · Space climb · Shift dive · R restage · P pause · M mute</p>
+<div id="toast" class="toast" aria-hidden="true"><span id="toast-text"></span></div>
+
+<section id="screen-menu" class="screen open" aria-label="Main menu">
+  <div class="pennant-panel menu-panel">
+    <p class="eyebrow">A dawn rooftop kite puzzle</p>
+    <h1>The Kitewright's<br><span>Roost</span></h1>
+    <p class="lede">Step the coral kite over terracotta roofs. Ride the wind streamers, climb between layers, gather every sun-ribbon — then land on the brass perch before your moves run out.</p>
+    <button id="btn-play" class="primary" type="button">Take flight</button>
+    <div class="menu-row">
+      <button id="btn-how" class="secondary" type="button">How to fly</button>
+      <button id="btn-settings" class="secondary" type="button">Settings</button>
+    </div>
+    <p class="district-label">Terracotta Row</p>
+    <div id="level-cards"></div>
+    <p id="menu-tally" class="tally"></p>
+  </div>
+</section>
+
+<section id="screen-how" class="screen" aria-label="How to fly">
+  <div class="pennant-panel">
+    <h2>How to fly</h2>
+    <ul class="how-list">
+      <li><strong>Step</strong> one rooftop cell per tap — arrows, WASD or the brass pads.</li>
+      <li><strong>Climb / dive</strong> between three height layers (Space / Shift). Each costs a move; ribbons only count at their own layer.</li>
+      <li><strong>Chimneys</strong> block the low layers and <strong>smoke columns</strong> refuse you outright — refusals are named and free.</li>
+      <li><strong>Wind streamers</strong> (painted arrows) shove you one extra cell when you land on them.</li>
+      <li>Gather <strong>every sun-ribbon</strong>, then land on the <strong>brass perch</strong> within the move budget. Par earns rank S.</li>
+    </ul>
+    <button id="btn-how-back" class="primary" type="button">Back to the roost</button>
+  </div>
+</section>
+
+<section id="screen-settings" class="screen" aria-label="Settings">
+  <div class="pennant-panel">
+    <h2>Settings</h2>
+    <label class="set-row"><span>Reduce shake</span><input id="set-shake" type="checkbox"></label>
+    <label class="set-row"><span>Reduce flashing</span><input id="set-flash" type="checkbox"></label>
+    <label class="set-row"><span>Sound volume</span><input id="set-volume" type="range" min="0" max="100" value="80"></label>
+    <button id="btn-settings-back" class="primary" type="button">Back</button>
+  </div>
+</section>
+
+<section id="screen-pause" class="screen" aria-label="Paused">
+  <div class="pennant-panel">
+    <h2>Becalmed</h2>
+    <p class="lede">The kite hangs on still air.</p>
+    <button id="btn-resume" class="primary" type="button">Resume flight</button>
+    <div class="menu-row">
+      <button id="btn-restage" class="secondary" type="button">Restage (R)</button>
+      <button id="btn-quit" class="secondary" type="button">Menu</button>
+    </div>
+  </div>
+</section>
+
+<section id="screen-complete" class="screen" aria-label="Roost landed">
+  <div class="pennant-panel">
+    <p class="eyebrow">Perch landed</p>
+    <div id="complete-rank" class="rank-stamp">S</div>
+    <h2 id="complete-title">Roost 1 complete</h2>
+    <p id="complete-detail" class="lede"></p>
+    <button id="btn-next" class="primary" type="button">Next roost</button>
+    <div class="menu-row">
+      <button id="btn-replay" class="secondary" type="button">Fly again</button>
+      <button id="btn-complete-menu" class="secondary" type="button">Menu</button>
+    </div>
+  </div>
+</section>
+
+<section id="screen-gameover" class="screen" aria-label="Out of moves">
+  <div class="pennant-panel">
+    <p class="eyebrow">The twine runs out</p>
+    <h2>Out of moves</h2>
+    <p id="gameover-detail" class="lede"></p>
+    <button id="btn-retry" class="primary" type="button">Restage and retry</button>
+    <div class="menu-row">
+      <button id="btn-gameover-menu" class="secondary" type="button">Menu</button>
+    </div>
+  </div>
+</section>
+
+<script type="module" src="game.js?v=0.1.0"></script>
+</body>
+</html>

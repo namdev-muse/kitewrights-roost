@@ -1,0 +1,20 @@
+{
+  "name": "kitewrights-roost",
+  "version": "0.1.0",
+  "description": "The Kitewright's Roost — a 3D dawn rooftop kite-guiding puzzle. Step the coral kite over terracotta roofs, ride wind streamers, climb between height layers, gather every sun-ribbon and land on the roost perch.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "serve": "python3 -m http.server 8976",
+    "smoke": "node tests/smoke.js",
+    "bot": "node tests/bot.js",
+    "render-check": "node tests/render-check.js",
+    "tail-check": "node tests/tail-check.js",
+    "screenshots": "node tests/screenshots.js",
+    "test": "node tests/smoke.js && node tests/bot.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}
