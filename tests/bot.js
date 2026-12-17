@@ -1,4 +1,4 @@
-// The Kitewright's Roost v0.1.0 — bot gates: random (0/500 seeded per
+// The Kitewright's Roost v0.2.0 — bot gates: random (0/500 seeded per
 // roost), same-direction, alternating-pair and no-input bots must fail
 // every roost; the solver line must win at par. Anti-slop proof that
 // one-strategy play never clears.

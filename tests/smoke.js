@@ -1,4 +1,4 @@
-// The Kitewright's Roost v0.1.0 — sim smoke tests: solver-certified
+// The Kitewright's Roost v0.2.0 — sim smoke tests: solver-certified
 // pars, named free denials, wind chain-once, smoke/chimney/layer
 // blocks, sealed depth systems + their bound behaviour (thermal lift,
 // twine anchor/extra, gust schedule), score/rank/twine banking.
@@ -12,8 +12,11 @@ const check = (name, cond, extra) => {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 };
 
-check('version is 0.1.0', VERSION === '0.1.0');
-check('three M1 roosts', LEVELS.length === 3);
+check('version is 0.2.0', VERSION === '0.2.0');
+check('six roosts (M2)', LEVELS.length === 6);
+check('M2 pars 13/16/20', LEVELS.slice(3).map((l) => l.par).join('/') === '13/16/20');
+check('roost 6 perch above the roofs (layer 2)', LEVELS[5].perch.layer === 2);
+check('roost 5 ribbons over tall chimneys at layer 2', LEVELS[4].ribbons.filter((r) => r.layer === 2).length === 2);
 for (const lv of LEVELS) {
   const line = solve(lv);
   check(`${lv.name}: solver certifies par ${lv.par}`, line && line.length === lv.par,

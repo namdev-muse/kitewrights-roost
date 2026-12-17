@@ -1,4 +1,4 @@
-// The Kitewright's Roost v0.1.0 — headless render check: menu over the
+// The Kitewright's Roost v0.2.0 — headless render check: menu over the
 // live rooftop scene, denial names itself, solver line wins Roost 1
 // through public inputs (pads + keys), alternating spam loses Roost 2,
 // pause/settings/how screens, sealed chips answer by name, size sweep
@@ -21,8 +21,8 @@ try {
   check('menu renders', await page.locator('#screen-menu.open').count() === 1);
   check('title is The Kitewright\'s Roost',
     (await page.locator('#screen-menu h1').innerText()).includes('Kitewright'));
-  check('hook reports v0.1.0', await page.evaluate(() => window.__kitewright.version) === '0.1.0');
-  check('three roost cards', await page.locator('.level-card').count() === 3);
+  check('hook reports v0.2.0', await page.evaluate(() => window.__kitewright.version) === '0.2.0');
+  check('six roost cards', await page.locator('.level-card').count() === 6);
   check('canvas present', await page.locator('#canvas-wrap canvas').count() === 1);
   await page.waitForTimeout(600);
   await game.shot(path.join(SHOTS, 'menu-1280x720.png'));
@@ -122,6 +122,31 @@ try {
   await page.waitForTimeout(600);
   check('deep link loads roost 3', await page.evaluate(() => window.__kitewright.level()) === 3);
   await game.shot(path.join(SHOTS, 'roost3-1280x720.png'));
+
+  // Roosts 4-5 deep links render; roost 6 (hardest new) solver line wins live.
+  for (const n of [4, 5]) {
+    await game.goto(`?level=${n}&unlock=1`);
+    await page.waitForTimeout(600);
+    check(`deep link loads roost ${n}`, await page.evaluate(() => window.__kitewright.level()) === n);
+    await game.shot(path.join(SHOTS, `roost${n}-1280x720.png`));
+  }
+  await game.goto('?level=6&unlock=1');
+  await page.waitForTimeout(600);
+  check('deep link loads roost 6', await page.evaluate(() => window.__kitewright.level()) === 6);
+  await game.shot(path.join(SHOTS, 'roost6-1280x720.png'));
+  const line6 = solve(LEVELS[5]);
+  for (const a of line6) {
+    await page.keyboard.press(keyFor[a]);
+    await waitIdle(); await page.waitForTimeout(60);
+  }
+  const end6 = await page.evaluate(() => window.__kitewright.state());
+  check('solver line wins roost 6 at par in browser',
+    end6.status === 'won' && end6.moves === LEVELS[5].par, `${end6.status} in ${end6.moves}`);
+  await page.waitForTimeout(1600);
+  check('roost 6 complete screen, stage card hidden behind panel',
+    await page.locator('#screen-complete.open').count() === 1
+    && await page.locator('#stagecard.hidden').count() === 1);
+  await game.shot(path.join(SHOTS, 'complete6-1280x720.png'));
 
   check('no console errors', game.errors.length === 0, game.errors.join(' | '));
 } finally {
