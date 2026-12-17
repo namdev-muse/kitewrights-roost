@@ -1,5 +1,23 @@
 # Devlog — The Kitewright's Roost
 
+## v0.3.0 — M3 twelve roosts, three districts (2026-12-18)
+
+The flight widens. **Slatewater Docks** (roosts 7–9) re-palettes the
+roofs slate-blue under cooler harbour light, with masts, sails,
+crates and barrels at the edges: *Saltwind Lane* (par 18, three
+streamer rides), *The Mast Forest* (22), *The Harbourmaster's Perch*
+(24, five ribbons). **Clocktower Heights** (roosts 10–12) adds spires
+and bells under higher gold light: *Bells Over Slate* (23), *The
+Weathervane Court* (26, a symmetric court swept wing to wing), *The
+Kitewright's Own Roost* (27, five ribbons, perch at layer 2). The
+menu now groups twelve pennant cards under three district headings.
+
+Readability polish from the M2 playtest: wind discs grew a brass rim
+and a coral arrowhead with taller streamers, ribbon layer pips are
+bigger and gold, and the final roost's complete panel no longer shows
+two menu buttons. All pars solver-certified; bots still fail all
+twelve roosts.
+
 ## v0.2.0 — M2 six roosts (2026-12-18)
 
 Terracotta Row doubles. Roost 4 *Smoke Lane, Streamer Lane* (par 13)
