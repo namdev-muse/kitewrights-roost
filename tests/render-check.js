@@ -1,4 +1,4 @@
-// The Kitewright's Roost v0.4.0 — headless render check: menu over the
+// The Kitewright's Roost v0.5.0 — headless render check: menu over the
 // live rooftop scene, denial names itself, solver line wins Roost 1
 // through public inputs (pads + keys), alternating spam loses Roost 2,
 // pause/settings/how screens, sealed chips answer by name, M4 systems
@@ -23,7 +23,7 @@ try {
   check('menu renders', await page.locator('#screen-menu.open').count() === 1);
   check('title is The Kitewright\'s Roost',
     (await page.locator('#screen-menu h1').innerText()).includes('Kitewright'));
-  check('hook reports v0.4.0', await page.evaluate(() => window.__kitewright.version) === '0.4.0');
+  check('hook reports v0.5.0', await page.evaluate(() => window.__kitewright.version) === '0.5.0');
   check('twelve roost cards', await page.locator('.level-card').count() === 12);
   check('three district headings', await page.locator('#level-cards .district-label').count() === 3);
   check('canvas present', await page.locator('#canvas-wrap canvas').count() === 1);
@@ -54,6 +54,20 @@ try {
     /Thermals — sealed/.test(await page.locator('#toast-text').innerText()));
   check('projected score shown', (await page.locator('#hud-score').innerText()).startsWith('~'));
   await game.shot(path.join(SHOTS, 'gameplay-1280x720.png'));
+
+  // M5 motion sequence: anticipation -> flight -> settle, with the
+  // pennant trail behind the kite (visual evidence, three frames).
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(90);
+  await game.shot(path.join(SHOTS, 'motion-1-1280x720.png'));
+  await page.waitForTimeout(110);
+  await game.shot(path.join(SHOTS, 'motion-2-1280x720.png'));
+  await waitIdle(); await page.waitForTimeout(250);
+  await game.shot(path.join(SHOTS, 'motion-3-1280x720.png'));
+  check('motion step landed exactly one move',
+    await page.evaluate(() => window.__kitewright.state().moves) === 1);
+  await page.keyboard.press('r');
+  await page.waitForTimeout(400);
 
   // Denial: step west off the roofs; named and free.
   await page.keyboard.press('ArrowLeft');
