@@ -1,4 +1,4 @@
-/* The Kitewright's Roost v0.4.0 — stitched-canvas pennant UI kit.
+/* The Kitewright's Roost v0.5.0 — stitched-canvas pennant UI kit.
    Dawn rooftops: terracotta, slate, cream plaster, brass, coral kite. */
 :root{
   --cream:#f7ecd4; --canvas:#fdf6e3; --ink:#3a2a22; --terra:#c05a36;
@@ -184,4 +184,58 @@ h2{font-size:34px;margin:8px 0 10px}
   #controls-line{display:none}
   .pennant-panel{padding:24px 22px 26px}
   h1{font-size:36px}
+}
+
+/* ---- M5 PEAK presentation pass ---- */
+.pennant-panel::after{content:"";position:absolute;inset:9px;border:1.5px dashed var(--stitch);
+  border-radius:6px 6px 20px 20px;pointer-events:none;opacity:.55}
+.pennant-panel{background:
+  radial-gradient(ellipse at 18% 0%,rgba(255,214,150,.55),transparent 55%),
+  linear-gradient(175deg,var(--canvas),var(--cream) 70%,#f0dcba)}
+h1{background:linear-gradient(180deg,#4a3222,#3a2a22 55%,#93401f);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 rgba(255,240,210,.9))}
+h1 span{background:linear-gradient(180deg,#e85d4a,#93401f);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;height:2px;
+  background:repeating-linear-gradient(90deg,var(--stitch) 0 7px,transparent 7px 12px)}
+.primary{position:relative;overflow:hidden}
+.primary::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;
+  background:linear-gradient(100deg,transparent,rgba(255,244,214,.55),transparent);
+  transform:skewX(-18deg);transition:left .55s ease}
+.primary:hover::after{left:125%}
+.secondary,.level-card,.chip,.sys-btn{transition:transform .14s,box-shadow .14s,border-color .14s}
+.level-card{background:linear-gradient(180deg,#fffaf0,#f7ecd4);position:relative;overflow:hidden}
+.level-card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
+  background:repeating-linear-gradient(90deg,var(--coral) 0 16px,var(--gold) 16px 32px,var(--slate) 32px 48px)}
+.level-card:hover:not(:disabled){transform:translateY(-4px) rotate(-.6deg);
+  box-shadow:0 8px 16px rgba(90,45,15,.28)}
+.level-card .lc-rank{color:#b97d10;text-shadow:0 1px 0 #fff3cf}
+.district-label{display:flex;align-items:center;gap:10px}
+.district-label::after{content:"";flex:1;height:1.5px;
+  background:repeating-linear-gradient(90deg,var(--stitch) 0 6px,transparent 6px 11px);opacity:.7}
+#hud{animation:hud-in .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes hud-in{from{opacity:0;transform:translate(-50%,-26px)}to{opacity:1;transform:translate(-50%,0)}}
+#stagecard{animation:card-in .55s cubic-bezier(.2,1.5,.4,1)}
+@keyframes card-in{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+#pads .pad{animation:pad-in .45s cubic-bezier(.2,1.6,.4,1) backwards}
+#pads .pad:nth-child(1){animation-delay:.02s}#pads .pad:nth-child(2){animation-delay:.07s}
+#pads .pad:nth-child(4){animation-delay:.12s}#pads .pad:nth-child(5){animation-delay:.17s}
+#pads .pad:nth-child(6){animation-delay:.22s}#pads .pad:nth-child(7){animation-delay:.27s}
+@keyframes pad-in{from{opacity:0;transform:translateY(18px) scale(.85)}to{opacity:1;transform:none}}
+.pad:hover{box-shadow:0 6px 0 #7d5a1c,0 12px 20px rgba(60,30,10,.35)}
+.toast{border-left:7px solid var(--gold)}
+.toast-denial{border-left-color:var(--coral)}
+.rank-stamp{animation:stamp-in .6s cubic-bezier(.2,2.2,.4,1)}
+@keyframes stamp-in{from{opacity:0;transform:rotate(-26deg) scale(2.1)}to{opacity:1;transform:rotate(-8deg) scale(1)}}
+#controls-line{backdrop-filter:blur(3px);border:1.5px dashed rgba(247,236,212,.5)}
+.hud-pennant{background:
+  radial-gradient(ellipse at 50% -40%,rgba(255,214,150,.7),transparent 60%),
+  linear-gradient(180deg,var(--canvas),var(--cream))}
+#hud-gust.gust-imminent{animation:gust-pulse .7s ease-in-out infinite alternate}
+@keyframes gust-pulse{from{transform:scale(1)}to{transform:scale(1.09)}}
+@media (prefers-reduced-motion:reduce){
+  .pennant-panel,#hud,#stagecard,#pads .pad,.rank-stamp{animation:none}
+  #hud-gust.gust-imminent{animation:none}
 }

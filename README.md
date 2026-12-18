@@ -42,7 +42,12 @@ and par is unreachable with any one system switched off (asserted in
 `tests/smoke.js`). The chips on the kitewright's card light up as
 each system binds.
 
-## Roosts (v0.4.0)
+The town is dressed for dawn: scalloped tile and slate roofs with
+dormers and brass finials, cracked plaster, brick chimneys, cobbled
+streets, drifting clouds and birds under a haloed sun. The kite
+wears a painted sun emblem and trails pennants as it flies.
+
+## Roosts (v0.5.0)
 
 Twelve roosts over three districts, sawtooth-paced. **Terracotta
 Row** (warm dawn): *First Flight* (par 8), *Streamers over the Coop*
