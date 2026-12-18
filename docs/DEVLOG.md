@@ -1,5 +1,34 @@
 # Devlog — The Kitewright's Roost
 
+## v0.5.0 — M5 PEAK presentation pass (2026-12-18)
+
+No rules changed; everything you look at did. Procedural canvas
+textures now carry the town: scalloped terracotta and slate roof
+tiles, cracked plaster with grime at the foot, coursed brick
+chimneys, plank wood, and cobbled dawn streets below. Every roof
+gained eave trim, brass finials and dormers with lit windows;
+windows got frames, mullions and shutters. The sky is a richer dawn
+gradient with the sun's glow baked in, a haloed sun disc, drifting
+flat-bottomed clouds and flapping slate birds; layered hills, a
+trimmed clock tower with a brass-rimmed face, banded water tower
+and a pigeon coop with a perch bar fill the backdrop. A coral rim
+light silhouettes the roofs against the dawn.
+
+The kite is bigger, with a stitched border diamond, a painted gold
+sun emblem, a warm halo and a sagging twine string down to its roof
+anchor; it trails fluttering pennants as it steps, and ribbon and
+win bursts are pennant confetti now. Sun-ribbons wear sun rays and
+carry their layer pips on a brass stem; the perch is a twig nest
+with a waving coral pennant; wind discs pulse, thermal arrows are
+bigger and higher with a rising halo ring (the M4 occlusion note),
+and toasts linger longer. The menu frames the board beside the
+panel with the kite circling in view, the camera glides between
+menu and game framing, panels gained stitched inner borders and
+gradient title type, cards wear pennant stripes, and the HUD, stage
+card and brass pads arrive with staggered pops. Motion-sequence
+frames (anticipation, flight, settle) are captured in the render
+check alongside the size sweep.
+
 ## v0.4.0 — M4 depth systems bound (2026-12-18)
 
 The sealed chips light up, one system at a time. **Thermals** unseal
