@@ -1,5 +1,20 @@
 # Devlog — The Kitewright's Roost
 
+## v1.0.0 — release (2026-12-18)
+
+The dawn flight is complete. Twelve roosts over Terracotta Row,
+Slatewater Docks and Clocktower Heights: step the coral kite cell by
+cell across three height layers, ride wind streamers, slip past
+chimneys and smoke, then — as the districts deepen — catch thermals
+for free lifts, spend banked twine to anchor against pushes or buy
+an extra move, and weather telegraphed gusts. Every par is certified
+by an exact solver, and the late roosts only clear when all three
+depth systems are used together.
+
+Release-only bump from the playtested v0.5.0 build: no gameplay,
+feel or UI changes. Final live playthrough and the visual scorecard
+(2.65 average, no category below 2) cleared the release gate.
+
 ## v0.5.0 — M5 PEAK presentation pass (2026-12-18)
 
 No rules changed; everything you look at did. Procedural canvas
