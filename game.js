@@ -1,4 +1,4 @@
-// The Kitewright's Roost v0.5.0 — 3D dawn-rooftop kite puzzle.
+// The Kitewright's Roost v1.0.0 — 3D dawn-rooftop kite puzzle.
 // Three.js 0.160.0 pinned CDN, no build step. Sim in physics.js.
 import * as THREE from 'three';
 import { VERSION, LEVELS, W, H, createState, applyAction, scoreFor, rankFor, budgetOf, twineBanked, gustCountdown, ANCHOR_COST, EXTRA_COST } from './physics.js';

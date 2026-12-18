@@ -47,7 +47,7 @@ dormers and brass finials, cracked plaster, brick chimneys, cobbled
 streets, drifting clouds and birds under a haloed sun. The kite
 wears a painted sun emblem and trails pennants as it flies.
 
-## Roosts (v0.5.0)
+## Roosts (v1.0.0)
 
 Twelve roosts over three districts, sawtooth-paced. **Terracotta
 Row** (warm dawn): *First Flight* (par 8), *Streamers over the Coop*

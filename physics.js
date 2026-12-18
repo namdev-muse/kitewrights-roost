@@ -1,4 +1,4 @@
-// The Kitewright's Roost v0.5.0 — pure deterministic sim.
+// The Kitewright's Roost v1.0.0 — pure deterministic sim.
 // No DOM, no Three.js, no Math.random. Step the coral kite one cell
 // N/E/S/W per tap over a 9x7 dawn-rooftop grid at height layer 0/1/2;
 // climb/dive one layer costs a move. Chimneys block layer 0 (tall ones
@@ -6,7 +6,7 @@
 // kite one extra cell after a step lands on them (chain at most once).
 // Collect every sun-ribbon at its layer, then land on the roost perch
 // within the move budget (par + 3).
-// Depth systems bound at M4 (v0.5.0), one at a time: thermals from
+// Depth systems bound at M4 (v0.4.0), one at a time: thermals from
 // roost 7 (updraft cells lift +1 layer free), twine economy from
 // roost 8 (spare moves bank as twine; 2 anchors against the next
 // wind/gust push, 3 buys an extra move; each twine roost also grants
@@ -14,7 +14,7 @@
 // schedule from roost 9 (every N paid moves a telegraphed gust pushes
 // the kite one cell). Roosts 9-12 pars require all three: the solver
 // line anchors, rides thermals and weathers gusts (asserted in tests).
-export const VERSION = '0.5.0';
+export const VERSION = '1.0.0';
 export const W = 9, H = 7, MAX_LAYER = 2;
 export const DIRS = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
 export const ACTIONS = ['N', 'E', 'S', 'W', 'up', 'down', 'anchor', 'extra'];
