@@ -1,4 +1,4 @@
-// The Kitewright's Roost v0.5.0 — headless render check: menu over the
+// The Kitewright's Roost v1.0.0 — headless render check: menu over the
 // live rooftop scene, denial names itself, solver line wins Roost 1
 // through public inputs (pads + keys), alternating spam loses Roost 2,
 // pause/settings/how screens, sealed chips answer by name, M4 systems
@@ -23,7 +23,7 @@ try {
   check('menu renders', await page.locator('#screen-menu.open').count() === 1);
   check('title is The Kitewright\'s Roost',
     (await page.locator('#screen-menu h1').innerText()).includes('Kitewright'));
-  check('hook reports v0.5.0', await page.evaluate(() => window.__kitewright.version) === '0.5.0');
+  check('hook reports v1.0.0', await page.evaluate(() => window.__kitewright.version) === '1.0.0');
   check('twelve roost cards', await page.locator('.level-card').count() === 12);
   check('three district headings', await page.locator('#level-cards .district-label').count() === 3);
   check('canvas present', await page.locator('#canvas-wrap canvas').count() === 1);

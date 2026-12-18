@@ -1,4 +1,4 @@
-// The Kitewright's Roost v0.5.0 — capture menu + active-play shots
+// The Kitewright's Roost v1.0.0 — capture menu + active-play shots
 // into docs/screenshots/ for README + eye inspection.
 import { launchGame } from './browser-harness.js';
 import path from 'node:path';
